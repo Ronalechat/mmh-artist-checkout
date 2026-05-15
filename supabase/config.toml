@@ -1,0 +1,16 @@
+project_id = "boalhqbuwrcnkugmftfz"
+
+[functions.event-status]
+verify_jwt = false
+
+[functions.create-payment-intent]
+verify_jwt = false
+
+[functions.webhook]
+verify_jwt = false
+
+[functions.resend-confirmation]
+verify_jwt = true
+
+[functions.scheduled-emails]
+verify_jwt = true

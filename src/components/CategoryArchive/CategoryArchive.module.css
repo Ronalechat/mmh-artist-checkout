@@ -1,0 +1,341 @@
+.archivePage {
+  display: grid;
+  gap: clamp(24px, 4vw, 46px);
+  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+  margin-inline: auto;
+  max-width: 1180px;
+  padding: clamp(18px, 4vw, 46px);
+}
+
+.sidebar {
+  align-self: start;
+  display: grid;
+  gap: 30px;
+  padding-top: 8px;
+}
+
+.searchForm,
+.filterBlock {
+  border-bottom: 1px solid rgba(23, 19, 16, 0.09);
+  display: grid;
+  gap: 12px;
+  padding-bottom: 24px;
+}
+
+.searchForm label,
+.filterBlock h2 {
+  color: #562f0c;
+  font-family: var(--mmh-display-font);
+  font-size: 1.18rem;
+  font-weight: 650;
+  line-height: 1.1;
+  margin: 0;
+}
+
+.searchForm div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 42px;
+}
+
+.searchForm input {
+  background: rgba(255, 250, 241, 0.82);
+  border: 1px solid rgba(23, 19, 16, 0.18);
+  border-radius: 3px 0 0 3px;
+  color: var(--mmh-ink);
+  font: inherit;
+  min-height: 42px;
+  min-width: 0;
+  padding: 0 12px;
+}
+
+.searchForm button {
+  background: var(--mmh-moss);
+  border: 1px solid var(--mmh-moss);
+  border-radius: 0 3px 3px 0;
+  color: var(--mmh-paper);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0;
+  position: relative;
+}
+
+.searchForm button::before {
+  content: "";
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  height: 13px;
+  left: 12px;
+  position: absolute;
+  top: 11px;
+  width: 13px;
+}
+
+.searchForm button::after {
+  background: currentColor;
+  content: "";
+  height: 8px;
+  left: 25px;
+  position: absolute;
+  top: 25px;
+  transform: rotate(45deg);
+  width: 2px;
+}
+
+.filterBlock label {
+  color: rgba(23, 19, 16, 0.72);
+  font-weight: 500;
+}
+
+.filterBlock input[type="range"] {
+  accent-color: var(--mmh-moss);
+  width: 100%;
+}
+
+.categoryList {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.categoryList button {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  color: #562f0c;
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  gap: 12px;
+  justify-content: space-between;
+  min-height: 34px;
+  padding: 0;
+  text-align: left;
+  width: 100%;
+}
+
+.categoryList button[aria-current="page"] span,
+.categoryList button:hover span {
+  color: var(--mmh-moss);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.categoryList strong {
+  color: rgba(23, 19, 16, 0.46);
+  font-size: 0.9rem;
+}
+
+.archiveMain {
+  display: grid;
+  gap: 18px;
+}
+
+.breadcrumb {
+  align-items: center;
+  color: rgba(23, 19, 16, 0.58);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 0.94rem;
+  gap: 8px;
+}
+
+.breadcrumb button {
+  background: transparent;
+  border: 0;
+  color: var(--mmh-clay);
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+}
+
+.archiveHeader {
+  border-left: 3px solid rgba(110, 122, 78, 0.54);
+  display: grid;
+  gap: 12px;
+  margin-bottom: 8px;
+  padding-left: clamp(16px, 3vw, 26px);
+}
+
+.archiveHeader h1 {
+  color: #2d231d;
+  font-family: var(--mmh-display-font);
+  font-size: clamp(2.35rem, 5vw, 4.35rem);
+  font-weight: 650;
+  line-height: 0.98;
+  margin: 0;
+}
+
+.archiveHeader p {
+  color: rgba(45, 35, 29, 0.9);
+  font-family: var(--mmh-detail-font);
+  font-size: 1.05rem;
+  line-height: 1.55;
+  margin: 0;
+  max-width: 58ch;
+}
+
+.archiveToolbar {
+  align-items: center;
+  display: flex;
+  gap: 14px;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.archiveToolbar p {
+  color: rgba(23, 19, 16, 0.72);
+  margin: 0;
+}
+
+.archiveToolbar label {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+}
+
+.archiveToolbar span {
+  color: rgba(23, 19, 16, 0.56);
+  font-size: 0.9rem;
+}
+
+.archiveToolbar select {
+  background: rgba(255, 250, 241, 0.82);
+  border: 1px solid rgba(23, 19, 16, 0.18);
+  border-radius: 3px;
+  color: var(--mmh-ink);
+  font: inherit;
+  min-height: 42px;
+  padding: 0 38px 0 12px;
+}
+
+.productGrid {
+  display: grid;
+  gap: 26px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.productCard {
+  min-width: 0;
+}
+
+.cardHitArea {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  text-align: left;
+  width: 100%;
+}
+
+.cardHitArea img {
+  aspect-ratio: 1;
+  border-radius: 3px;
+  display: block;
+  object-fit: cover;
+  width: 100%;
+}
+
+.cardHitArea:hover h2,
+.cardHitArea:focus-visible h2 {
+  color: var(--mmh-moss);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.categoryBadge {
+  color: rgba(86, 47, 12, 0.68);
+  font-size: 0.74rem;
+  font-weight: 800;
+  line-height: 1.2;
+  margin-top: 2px;
+  text-transform: uppercase;
+}
+
+.productCard h2 {
+  color: #342820;
+  font-family: var(--mmh-display-font);
+  font-size: clamp(1.35rem, 2.2vw, 1.8rem);
+  font-weight: 650;
+  line-height: 1.05;
+  margin: 0;
+}
+
+.productCard p {
+  color: var(--mmh-moss);
+  font-weight: 600;
+  margin: 0;
+}
+
+.dateLine {
+  color: rgba(23, 19, 16, 0.72);
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+.emptyState {
+  border: 1px dashed rgba(63, 74, 50, 0.32);
+  border-radius: 3px;
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  padding: 24px;
+}
+
+.emptyState p {
+  color: rgba(23, 19, 16, 0.82);
+  font-family: var(--mmh-detail-font);
+  margin: 0;
+}
+
+.emptyState button {
+  background: var(--mmh-moss);
+  border: 0;
+  border-radius: 3px;
+  color: var(--mmh-paper);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 800;
+  min-height: 42px;
+  padding: 0 14px;
+}
+
+@media (max-width: 960px) {
+  .archivePage {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .searchForm,
+  .filterBlock {
+    border-bottom: 0;
+    border-top: 1px solid rgba(23, 19, 16, 0.14);
+    padding-top: 16px;
+  }
+}
+
+@media (max-width: 720px) {
+  .sidebar,
+  .productGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .archiveToolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .archiveToolbar label,
+  .archiveToolbar select {
+    width: 100%;
+  }
+}

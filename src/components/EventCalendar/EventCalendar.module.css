@@ -1,0 +1,119 @@
+.calendarPanel {
+  align-self: start;
+  background: rgba(255, 250, 241, 0.92);
+  border: 1px solid rgba(23, 19, 16, 0.14);
+  border-radius: 4px;
+  display: grid;
+  gap: 16px;
+  padding: 18px;
+  position: sticky;
+  top: 18px;
+}
+
+.calendarHeader {
+  align-items: baseline;
+  display: grid;
+  gap: 8px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.calendarHeader span {
+  color: var(--mmh-moss);
+  font-family: var(--mmh-display-font);
+  font-size: 1.45rem;
+  font-weight: 650;
+  text-align: center;
+}
+
+.calendarHeader strong {
+  color: var(--mmh-clay);
+  font-size: 0.9rem;
+  grid-column: 1 / -1;
+  text-align: center;
+}
+
+.calendarHeader button {
+  background: transparent;
+  border: 1px solid rgba(166, 107, 69, 0.3);
+  border-radius: 3px;
+  color: #744728;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 800;
+  min-height: 32px;
+  padding: 0 8px;
+  text-transform: uppercase;
+}
+
+.calendarHeader button:hover {
+  border-color: rgba(166, 107, 69, 0.58);
+  color: var(--mmh-moss);
+}
+
+.calendarGrid {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.calendarDay {
+  color: rgba(23, 19, 16, 0.48);
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.blankCell {
+  aspect-ratio: 1;
+}
+
+.dateCell,
+.eventDateCell,
+.selectedDate {
+  align-items: center;
+  aspect-ratio: 1;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: rgba(23, 19, 16, 0.72);
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  font-size: 0.86rem;
+  justify-content: center;
+  min-width: 0;
+  padding: 0;
+}
+
+.dateCell:disabled {
+  color: rgba(23, 19, 16, 0.28);
+  cursor: not-allowed;
+  text-decoration: line-through;
+}
+
+.eventDateCell {
+  background: rgba(110, 122, 78, 0.12);
+  border-color: rgba(63, 74, 50, 0.22);
+  color: var(--mmh-moss);
+  font-weight: 800;
+}
+
+.selectedDate {
+  background: var(--mmh-moss);
+  color: #fffaf1;
+  font-weight: 800;
+}
+
+.calendarPanel p {
+  color: rgba(23, 19, 16, 0.62);
+  font-size: 0.9rem;
+  line-height: 1.45;
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  .calendarPanel {
+    position: static;
+  }
+}

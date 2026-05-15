@@ -1,0 +1,115 @@
+.eventCard {
+  background: rgba(255, 250, 241, 0.96);
+  border: 1px solid rgba(23, 19, 16, 0.09);
+  border-radius: 4px;
+  box-shadow: 0 18px 44px rgba(54, 38, 22, 0.07);
+  display: grid;
+  grid-template-columns: minmax(240px, 0.48fr) minmax(0, 0.52fr);
+  min-height: 320px;
+  overflow: hidden;
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.eventCard:hover,
+.eventCard:focus-visible {
+  border-color: rgba(63, 74, 50, 0.28);
+  box-shadow: 0 24px 54px rgba(54, 38, 22, 0.11);
+  outline: none;
+  transform: translateY(-1px);
+}
+
+.eventCard img {
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+
+.eventCardBody {
+  align-content: center;
+  border-top: 3px solid rgba(110, 122, 78, 0.52);
+  display: grid;
+  gap: 14px;
+  padding: clamp(20px, 4vw, 36px);
+}
+
+.sectionLabel {
+  color: var(--mmh-clay);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.eventCard h2 {
+  color: #342820;
+  font-family: var(--mmh-display-font);
+  font-size: clamp(1.9rem, 3.8vw, 3.55rem);
+  font-weight: 650;
+  line-height: 0.98;
+  margin: 0;
+}
+
+.eventCard p {
+  color: rgba(23, 19, 16, 0.86);
+  font-family: var(--mmh-detail-font);
+  font-size: 1.04rem;
+  line-height: 1.66;
+  margin: 0;
+}
+
+.eventCardMeta {
+  border-block: 1px solid rgba(23, 19, 16, 0.08);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  justify-content: flex-start;
+  padding-block: 13px;
+}
+
+.eventCardMeta span {
+  color: rgba(63, 74, 50, 0.9);
+  font-weight: 500;
+}
+
+.categoryBadge {
+  background: rgba(166, 107, 69, 0.1);
+  border: 1px solid rgba(166, 107, 69, 0.24);
+  border-radius: 3px;
+  color: #744728;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 800;
+  min-height: 28px;
+  padding: 0 8px;
+}
+
+.categoryBadge:hover {
+  background: rgba(166, 107, 69, 0.16);
+  border-color: rgba(166, 107, 69, 0.38);
+  color: var(--mmh-moss);
+}
+
+.viewButton {
+  background: var(--mmh-moss);
+  border: 0;
+  border-radius: 4px;
+  color: var(--mmh-paper);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 800;
+  justify-self: start;
+  min-height: 46px;
+  padding: 0 16px;
+}
+
+@media (max-width: 900px) {
+  .eventCard {
+    grid-template-columns: 1fr;
+  }
+
+  .eventCard img {
+    max-height: 360px;
+  }
+}

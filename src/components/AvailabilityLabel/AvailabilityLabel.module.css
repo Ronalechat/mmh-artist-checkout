@@ -1,0 +1,21 @@
+.availability,
+.soldOut {
+  border-radius: 3px;
+  display: inline-flex;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.1;
+  min-height: 28px;
+  padding: 7px 9px;
+  width: fit-content;
+}
+
+.availability {
+  background: rgba(63, 74, 50, 0.1);
+  color: var(--mmh-moss);
+}
+
+.soldOut {
+  background: rgba(166, 107, 69, 0.12);
+  color: #744728;
+}

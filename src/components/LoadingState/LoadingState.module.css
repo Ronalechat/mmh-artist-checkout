@@ -1,0 +1,6 @@
+.loading {
+  background: rgba(246, 239, 227, 0.08);
+  border-radius: 4px;
+  color: rgba(246, 239, 227, 0.76);
+  padding: 14px 16px;
+}

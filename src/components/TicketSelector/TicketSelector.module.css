@@ -1,0 +1,54 @@
+.panel {
+  display: grid;
+  gap: 18px;
+}
+
+.panel h3 {
+  font-size: 1.1rem;
+  margin: 0;
+}
+
+.options {
+  display: grid;
+  gap: 12px;
+}
+
+.option,
+.selectedOption {
+  align-items: center;
+  background: rgba(246, 239, 227, 0.04);
+  border: 1px solid rgba(246, 239, 227, 0.15);
+  border-radius: 4px;
+  color: #f6efe3;
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  justify-content: space-between;
+  min-height: 68px;
+  padding: 16px;
+  text-align: left;
+  transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.selectedOption {
+  background: rgba(216, 182, 106, 0.13);
+  border-color: rgba(216, 182, 106, 0.88);
+}
+
+.option:active,
+.selectedOption:active,
+.primaryButton:active {
+  transform: translateY(1px);
+}
+
+.primaryButton {
+  background: #d8b66a;
+  border: 0;
+  border-radius: 4px;
+  color: #171310;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  min-height: 48px;
+  padding: 0 18px;
+}

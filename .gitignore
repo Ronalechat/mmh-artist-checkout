@@ -1,0 +1,5 @@
+node_modules/
+plugin/dist/
+.env.local
+.env.functions.local
+.DS_Store
