@@ -132,6 +132,9 @@ export function Dashboard() {
       });
       setAdminData(nextData);
       setGuestForm(emptyGuestForm);
+      if (nextData.emailWarning) {
+        setError(nextData.emailWarning);
+      }
     } catch (adminError) {
       setError(adminError instanceof Error ? adminError.message : 'Unable to add external guest.');
     } finally {
@@ -331,6 +334,7 @@ export function Dashboard() {
               <span>Email</span>
               <input
                 onChange={(inputEvent) => setGuestForm((current) => ({ ...current, email: inputEvent.target.value }))}
+                required
                 type="email"
                 value={guestForm.email}
               />
@@ -339,6 +343,7 @@ export function Dashboard() {
               <span>Phone</span>
               <input
                 onChange={(inputEvent) => setGuestForm((current) => ({ ...current, phone: inputEvent.target.value }))}
+                required
                 type="tel"
                 value={guestForm.phone}
               />
@@ -358,6 +363,7 @@ export function Dashboard() {
             <span>Notes</span>
             <textarea
               onChange={(inputEvent) => setGuestForm((current) => ({ ...current, notes: inputEvent.target.value }))}
+              required
               rows={4}
               value={guestForm.notes}
             />

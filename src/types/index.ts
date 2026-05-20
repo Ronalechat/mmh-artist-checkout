@@ -48,6 +48,7 @@ export type CheckoutRuntimeConfig = {
   restBaseUrl?: string;
   adminRestBaseUrl?: string;
   wpRestNonce?: string;
+  configWarnings?: string[];
   currency: 'aud';
   events: EventCheckoutConfig[];
   categories?: EventCategorySummary[];
@@ -115,6 +116,7 @@ export type AdminBooking = {
 
 export type AdminEventBookingsResponse = {
   bookings: AdminBooking[];
+  emailWarning?: string;
   status: AdminEventStatus;
 };
 

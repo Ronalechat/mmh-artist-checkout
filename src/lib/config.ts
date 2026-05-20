@@ -1,13 +1,16 @@
 import type { CheckoutRuntimeConfig } from '../types';
 
+const devOnlyEnv = (value: string | undefined) => (import.meta.env.DEV ? value ?? '' : '');
+
 const fallbackConfig: CheckoutRuntimeConfig = {
-  supabaseUrl: import.meta.env.VITE_SUPABASE_URL ?? '',
-  supabaseAnonKey: import.meta.env.VITE_SUPABASE_ANON_KEY ?? '',
-  stripePublishableKey: import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY ?? '',
-  functionsBaseUrl: import.meta.env.VITE_SUPABASE_FUNCTIONS_BASE_URL ?? '',
-  restBaseUrl: import.meta.env.VITE_WP_REST_BASE_URL ?? '',
+  supabaseUrl: devOnlyEnv(import.meta.env.VITE_SUPABASE_URL),
+  supabaseAnonKey: devOnlyEnv(import.meta.env.VITE_SUPABASE_ANON_KEY),
+  stripePublishableKey: devOnlyEnv(import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY),
+  functionsBaseUrl: devOnlyEnv(import.meta.env.VITE_SUPABASE_FUNCTIONS_BASE_URL),
+  restBaseUrl: devOnlyEnv(import.meta.env.VITE_WP_REST_BASE_URL),
   adminRestBaseUrl: '',
   wpRestNonce: '',
+  configWarnings: [],
   currency: 'aud',
   events: [
     {

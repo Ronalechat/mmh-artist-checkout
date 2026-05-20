@@ -110,6 +110,10 @@ Attendee fields:
 
 Miles wants to generate coupons/discounts or complimentary tickets for future models and special guests.
 
+Confirmed coupon scope from Miles:
+
+- Coupons should support both event-specific codes and all-event/global codes.
+
 Recommended coupon fields:
 
 - code
@@ -128,24 +132,22 @@ Miles said:
 
 > Alternatively/additionally to complimentary tickets - an option to add external guest details to the event list?
 
-Likely meaning:
+Confirmed meaning from Miles:
 
 - Miles may want to manually add guests to an event from WordPress admin.
 - These people should appear on the event guest list.
 - They may be complimentary guests, models, special guests, collaborators, or people booked outside the site.
 - They should count against capacity if they are attending.
-
-Clarification still needed from Miles:
-
-- Does "external guest details" mean manually adding guests in admin?
-- Should admin-added guests receive confirmation/reminder/review emails?
-- Should admin-added guests require phone number and notes, or just name/email?
+- Admin-added guests should receive the same confirmation, reminder, and review emails as checkout bookings.
+- Admin-added guests should collect phone number and notes.
 
 Recommended implementation:
 
 - Add an admin "Add guest to event" flow.
 - Store these as bookings with source/status fields rather than a completely separate table.
 - Count them toward capacity.
+- Send a confirmation email automatically after a guest is added when an email address is provided.
+- Include `external` bookings in scheduled reminder/review email targeting.
 
 ### Emails
 
@@ -171,8 +173,8 @@ Email requirements from Miles:
   - venue/access information
   - cancellation/refund policy
 - Ability to resend confirmation email if needed.
-- Reminder email sent the day before the event.
-- Post-event thank you email with review request.
+- Reminder email sent at 10am the day before the event.
+- Post-event thank you email with review request sent the same day at the end of the event, usually 8:30pm.
 
 Recommended email implementation:
 
@@ -181,6 +183,7 @@ Recommended email implementation:
 - Add a WordPress admin resend action.
 - Use a scheduled Supabase function for reminder and post-event emails.
 - Avoid relying on WP-Cron for important scheduled email delivery.
+- Add per-event reminder/review send time handling so the scheduler can run frequently and decide whether each event is due in Australia/Sydney time.
 
 ### Refunds And Cancellations
 
@@ -205,7 +208,7 @@ This means DNS is most likely managed in HostGator/cPanel, even if the domain wa
 
 To send from `hello@mmhartist.com`, Resend will provide DNS records that must be added in HostGator's DNS/Zone Editor.
 
-Blocked until Miles confirms/provides HostGator/cPanel access or adds the records himself.
+Miles has confirmed he has HostGator/cPanel access. The recommended handoff is to give him the exact DNS records from Resend and have him add them in cPanel's Zone Editor rather than sharing full hosting access.
 
 ### Stripe
 
@@ -219,6 +222,8 @@ Still needed before production:
 - successful live test transaction
 
 Stripe test mode remains fine during development.
+
+Michael currently owns the test Stripe account. Miles needs to set up/own the live Stripe account because Stripe onboarding requires business, identity, and payout details that Michael does not have. Live keys will be plugged in after Miles completes that setup.
 
 ## Architecture Changes Needed
 
@@ -319,6 +324,14 @@ Migration covers:
 - Scheduled email fields:
   - `event_date_iso`
   - `review_url`
+  - `event_end_time`
+  - `reminder_send_time`
+  - `review_send_time`
+  - `email_timezone`
+- Cron scheduling:
+  - `mmh-scheduled-emails`
+  - schedule `*/15 * * * *`
+  - calls the protected `scheduled-emails` Edge Function using URL/key values stored in Supabase Vault
 - Reservation logic where Supabase calculates amount from event prices and coupon rules.
 
 ### Edge Functions
@@ -342,24 +355,27 @@ Current status:
 - A shared email helper sends confirmation emails from both the Stripe webhook and the full-comp booking path.
 - Confirmation emails now include event overview, venue/access information, cancellation policy, and event link where synced from WordPress.
 - WordPress admin can request a buyer confirmation resend through a protected `resend-confirmation` Edge Function.
-- A protected `scheduled-emails` function sends day-before reminders and day-after review requests for `paid` and `comped` bookings.
+- A protected `scheduled-emails` function sends day-before reminders and same-day review requests for `paid`, `comped`, and `external` bookings once their configured send time has passed.
 
 Still needed:
 
-- Configure the production schedule/cron for `scheduled-emails` after deployment.
 - Test the complete email lifecycle after Resend sender/domain verification.
 
-## Work We Can Do Before Miles Responds
+## Work We Can Do Before DNS Is Updated
 
 These are unblocked:
 
-1. Prepare the WordPress deployment checklist and handoff notes.
-2. Package the plugin only when explicitly requested.
+1. Prepare and send Miles the Resend DNS record instructions.
+2. Deploy the updated scheduled email function after migration 009 is run. Done.
+3. Test admin-added guest confirmation emails after Resend is verified.
+4. Test scheduled reminders/reviews after Resend is verified.
+5. Prepare the WordPress deployment checklist and handoff notes.
+6. Package the plugin only when explicitly requested.
 
 These are blocked:
 
-1. Resend sender verification until HostGator/cPanel DNS access is available.
-2. Production email sending from `hello@mmhartist.com`.
+1. Resend sender verification until the DNS records are actually added and verified.
+2. Production email sending from `hello@mmhartist.com` until Resend verifies the domain. Supabase secrets already point at `hello@mmhartist.com` and `milesmarceloart@gmail.com`.
 3. Live Stripe credentials and live transaction.
 4. Final production deployment/testing in WordPress.
 5. Final handover video/call.
@@ -370,7 +386,7 @@ These are blocked:
 2. Split `App.tsx` into route/page components. Done.
 3. Update local event model and test data. Done.
 4. Add coupon-aware modal step UI. Done.
-5. Draft and review Supabase migrations. Done locally; migrations 001-008 have been run in Supabase.
+5. Draft and review Supabase migrations. Done locally; migrations 001-009 have been run in Supabase.
 6. Update Supabase functions for backend-owned pricing/coupons. Done locally; functions have been deployed.
 7. Upgrade WordPress plugin CMS fields. Done locally.
 8. Add WordPress REST endpoints. Done locally.
@@ -378,29 +394,25 @@ These are blocked:
 10. Add admin guest list/external guest workflow. Done locally; requires migration 006 and WP constants before testing.
 11. Add coupon creation/admin management. Done locally; requires WP constants before testing.
 12. Add confirmation email lifecycle. Done locally; migrations 007/008 and function deploy done; production email testing still requires Resend sender/domain verification.
-13. Add scheduled reminder/review email lifecycle. Done locally; migration 008 and function deploy done; production cron configuration still required.
+13. Add scheduled reminder/review email lifecycle. Done locally; migrations 009/010 have been run, functions have been deployed, and production cron is active.
 14. Add plugin-owned `/events/` archive/category/detail route handling. Done locally.
 15. Build and verify local bundle. Done locally.
 16. Prepare WordPress deployment notes/checklist. Done locally; actual WordPress install/testing is still pending.
-17. Add Resend DNS records.
-18. Switch Stripe to live mode and test.
-19. Handover walkthrough.
+17. Update scheduled emails for Miles' timing and external guest email requirements. Done and deployed.
+18. Add Resend DNS records.
+19. Switch Stripe to live mode and test.
+20. Handover walkthrough.
 
 ## Open Questions For Miles
 
-1. Does "external guest details" mean manually adding guests from WordPress admin?
-2. Should admin-added guests receive confirmation/reminder/review emails?
-3. Should complimentary/external guests require phone number and notes?
-4. Should coupons be event-specific, global, or both?
-5. Should reminder emails send exactly 24 hours before, or at a fixed time the day before?
-6. Should post-event review emails send same day, next day, or a few days later?
-7. Can Miles provide HostGator/cPanel access, or will he add Resend DNS records himself?
-8. Can Miles provide live Stripe credentials when ready?
+1. Can Miles add the Resend DNS records in HostGator/cPanel once we provide the exact values?
+2. Can Miles set up or provide the live Stripe credentials when ready?
 
 ## Current Technical Caveats
 
-- The current plugin has fallback event data embedded in PHP and local React config. This is useful for dev but not the production source of truth.
+- The plugin still has fallback event data embedded for demos, but production mode disables it for WordPress pages with no real events.
 - WordPress rewrite rules must be flushed after plugin activation/update if `/events/` routes 404. In admin, go to Settings → Permalinks → Save Changes.
+- Production WordPress should define `MMH_EVENTS_PRODUCTION_MODE` so bundled demo/fallback events cannot leak into live pages.
 - PHP lint has not been run locally because the local machine does not have `php` available.
 - Existing ZIP files in the repo may be stale and should not be treated as final deployment packages.
 - Do not package or provide a deployment ZIP until explicitly requested.

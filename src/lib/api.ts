@@ -21,6 +21,10 @@ export async function getEventStatus(
   config: ApiConfig,
   eventId: string,
 ): Promise<EventStatus> {
+  if (!config.functionsBaseUrl) {
+    throw new Error('Event availability is not configured yet.');
+  }
+
   const url = new URL(`${config.functionsBaseUrl}/event-status`);
   url.searchParams.set('eventId', eventId);
 
@@ -41,6 +45,10 @@ export async function createPaymentIntent(
     attendee: AttendeeDetails;
   },
 ): Promise<CreatePaymentIntentResponse> {
+  if (!config.functionsBaseUrl) {
+    throw new Error('Checkout is not configured yet.');
+  }
+
   const response = await fetch(`${config.functionsBaseUrl}/create-payment-intent`, {
     method: 'POST',
     headers: {

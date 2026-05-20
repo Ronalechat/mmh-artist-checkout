@@ -25,6 +25,10 @@ export type BookingWithEvent = {
     event_date_iso: string | null;
     event_date: string;
     event_time: string;
+    event_end_time: string | null;
+    reminder_send_time: string | null;
+    review_send_time: string | null;
+    email_timezone: string | null;
     location: string;
     venue_info: string | null;
     accessibility: string | null;
@@ -59,7 +63,7 @@ const bookingSelect = [
   'confirmation_email_sent_at',
   'reminder_email_sent_at',
   'review_email_sent_at',
-  'events(title,overview,event_date_iso,event_date,event_time,location,venue_info,accessibility,cancellation_policy,wp_event_url,review_url)',
+  'events(title,overview,event_date_iso,event_date,event_time,event_end_time,reminder_send_time,review_send_time,email_timezone,location,venue_info,accessibility,cancellation_policy,wp_event_url,review_url)',
 ].join(',');
 
 export function canSendEmail() {

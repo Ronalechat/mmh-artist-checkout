@@ -63,7 +63,7 @@ export function PaymentStep({
     }
   }
 
-  if (config.stripePublishableKey.includes('replace_me')) {
+  if (!config.stripePublishableKey || config.stripePublishableKey.includes('replace_me')) {
     return (
       <div className={styles.panel}>
         <h3>Payment setup needed</h3>

@@ -30,7 +30,14 @@ Deno.serve(async (request) => {
     });
 
     if (eventInsertError) {
-      return Response.json({ received: true, duplicate: true });
+      if (eventInsertError.code === '23505') {
+        return Response.json({ received: true, duplicate: true });
+      }
+
+      return Response.json(
+        { error: `Unable to record webhook event: ${eventInsertError.message}` },
+        { status: 500 },
+      );
     }
 
     if (event.type === 'payment_intent.succeeded') {

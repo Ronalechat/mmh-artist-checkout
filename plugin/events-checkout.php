@@ -15,6 +15,45 @@ define('MMH_EVENTS_CHECKOUT_VERSION', '0.1.0');
 define('MMH_EVENTS_CHECKOUT_PATH', plugin_dir_path(__FILE__));
 define('MMH_EVENTS_CHECKOUT_URL', plugin_dir_url(__FILE__));
 
+function mmh_events_checkout_is_production_mode() {
+    return defined('MMH_EVENTS_PRODUCTION_MODE') && MMH_EVENTS_PRODUCTION_MODE;
+}
+
+function mmh_events_checkout_allow_fallback_events() {
+    return !mmh_events_checkout_is_production_mode()
+        || (defined('MMH_EVENTS_ALLOW_FALLBACK_EVENTS') && MMH_EVENTS_ALLOW_FALLBACK_EVENTS);
+}
+
+function mmh_events_checkout_get_supabase_anon_key() {
+    return defined('MMH_SUPABASE_ANON_KEY') ? MMH_SUPABASE_ANON_KEY : '';
+}
+
+function mmh_events_checkout_get_stripe_publishable_key() {
+    return defined('MMH_STRIPE_PUBLISHABLE_KEY') ? MMH_STRIPE_PUBLISHABLE_KEY : '';
+}
+
+function mmh_events_checkout_get_runtime_config_warnings() {
+    $warnings = array();
+
+    if (mmh_events_checkout_get_supabase_url() === '') {
+        $warnings[] = 'MMH_SUPABASE_URL is missing.';
+    }
+
+    if (mmh_events_checkout_get_supabase_anon_key() === '') {
+        $warnings[] = 'MMH_SUPABASE_ANON_KEY is missing.';
+    }
+
+    if (mmh_events_checkout_get_supabase_functions_base_url() === '') {
+        $warnings[] = 'MMH_SUPABASE_FUNCTIONS_BASE_URL is missing.';
+    }
+
+    if (mmh_events_checkout_get_stripe_publishable_key() === '') {
+        $warnings[] = 'MMH_STRIPE_PUBLISHABLE_KEY is missing.';
+    }
+
+    return $warnings;
+}
+
 function mmh_events_checkout_register_assets() {
     $script_path = MMH_EVENTS_CHECKOUT_PATH . 'dist/index.js';
     $style_path = MMH_EVENTS_CHECKOUT_PATH . 'dist/index.css';
@@ -536,6 +575,10 @@ function mmh_events_checkout_get_supabase_event_payload($post) {
         'event_date_iso' => $event['dateIso'],
         'event_date' => $event['date'],
         'event_time' => $event['time'],
+        'event_end_time' => mmh_events_checkout_get_meta($post->ID, 'event_end_time', '20:30'),
+        'reminder_send_time' => mmh_events_checkout_get_meta($post->ID, 'reminder_send_time', '10:00'),
+        'review_send_time' => mmh_events_checkout_get_meta($post->ID, 'event_end_time', '20:30'),
+        'email_timezone' => 'Australia/Sydney',
         'location' => $event['location'],
         'venue_info' => $event['venueInfo'],
         'accessibility' => $event['accessibility'],
@@ -635,6 +678,10 @@ function mmh_events_checkout_get_events($category = '') {
 
     if (!empty($events)) {
         return $events;
+    }
+
+    if (!mmh_events_checkout_allow_fallback_events()) {
+        return array();
     }
 
     $fallback_events = array_map('mmh_events_checkout_normalize_fallback_event', mmh_events_checkout_fallback_events());
@@ -1150,6 +1197,18 @@ function mmh_events_checkout_rest_admin_add_external_guest($request) {
         return new WP_Error('mmh_external_guest_name_required', 'Guest name is required.', array('status' => 400));
     }
 
+    if ($email === '') {
+        return new WP_Error('mmh_external_guest_email_required', 'Guest email is required.', array('status' => 400));
+    }
+
+    if ($phone === '') {
+        return new WP_Error('mmh_external_guest_phone_required', 'Guest phone is required.', array('status' => 400));
+    }
+
+    if ($notes === '') {
+        return new WP_Error('mmh_external_guest_notes_required', 'Guest notes are required.', array('status' => 400));
+    }
+
     if ($ticket_count < 1 || $ticket_count > 2) {
         return new WP_Error('mmh_external_guest_ticket_count_invalid', 'External guest ticket count must be 1 or 2.', array('status' => 400));
     }
@@ -1169,6 +1228,19 @@ function mmh_events_checkout_rest_admin_add_external_guest($request) {
 
     if (is_wp_error($result)) {
         return mmh_events_checkout_wp_error_from_supabase($result, 400);
+    }
+
+    if ($email !== '' && is_array($result) && !empty($result[0]['booking_id'])) {
+        $email_result = mmh_events_checkout_supabase_function_request('resend-confirmation', array(
+            'bookingId' => sanitize_text_field($result[0]['booking_id']),
+        ));
+
+        if (is_wp_error($email_result)) {
+            $response = mmh_events_checkout_rest_admin_get_event_bookings($request);
+            $data = $response instanceof WP_REST_Response ? $response->get_data() : array();
+            $data['emailWarning'] = 'Guest was added, but the confirmation email failed: ' . $email_result->get_error_message();
+            return rest_ensure_response($data);
+        }
     }
 
     return mmh_events_checkout_rest_admin_get_event_bookings($request);
@@ -1213,6 +1285,8 @@ function mmh_events_checkout_meta_fields() {
                 'date_iso' => array('label' => 'Event date', 'type' => 'date', 'help' => 'Used for calendar, sorting, reminders, and booking logic.'),
                 'date_display' => array('label' => 'Display date override', 'type' => 'text', 'help' => 'Optional. Leave blank to format from the event date.'),
                 'time' => array('label' => 'Time', 'type' => 'text'),
+                'event_end_time' => array('label' => 'Event end time for review email', 'type' => 'time', 'help' => 'Default is 8:30pm. Used for the same-day review request email.'),
+                'reminder_send_time' => array('label' => 'Reminder email send time', 'type' => 'time', 'help' => 'Default is 10:00am the day before.'),
                 'location' => array('label' => 'Location', 'type' => 'text'),
                 'capacity' => array('label' => 'Capacity', 'type' => 'number', 'help' => 'Total seats available for this event. A two-ticket booking uses two seats.'),
                 'ticket_single' => array('label' => 'Single ticket price (AUD)', 'type' => 'money'),
@@ -1358,6 +1432,8 @@ function mmh_events_checkout_save_event_meta($post_id) {
             $value = mmh_events_checkout_aud_to_cents($raw_value);
         } elseif ($field['type'] === 'number') {
             $value = (string) absint($raw_value);
+        } elseif ($field['type'] === 'time') {
+            $value = preg_match('/^\d{2}:\d{2}$/', $raw_value) ? sanitize_text_field($raw_value) : '';
         } else {
             $value = sanitize_text_field($raw_value);
         }
@@ -1389,6 +1465,14 @@ function mmh_events_checkout_sync_event_to_supabase_on_save($post_id, $post, $up
 add_action('save_post_mmh_event', 'mmh_events_checkout_sync_event_to_supabase_on_save', 20, 3);
 
 function mmh_events_checkout_admin_notices() {
+    if (current_user_can('manage_options')) {
+        $runtime_warnings = mmh_events_checkout_get_runtime_config_warnings();
+
+        if (!empty($runtime_warnings)) {
+            echo '<div class="notice notice-warning"><p><strong>MMH Events Checkout configuration:</strong> ' . esc_html(implode(' ', $runtime_warnings)) . '</p></div>';
+        }
+    }
+
     $notice_key = 'mmh_events_checkout_sync_error_' . get_current_user_id();
     $message = get_transient($notice_key);
 
@@ -1456,14 +1540,15 @@ function mmh_events_checkout_enqueue_app($events) {
         'mmh-events-checkout',
         'EventsCheckoutConfig',
         array(
-            'supabaseUrl' => defined('MMH_SUPABASE_URL') ? MMH_SUPABASE_URL : 'https://boalhqbuwrcnkugmftfz.supabase.co',
-            'supabaseAnonKey' => defined('MMH_SUPABASE_ANON_KEY') ? MMH_SUPABASE_ANON_KEY : '',
-            'stripePublishableKey' => defined('MMH_STRIPE_PUBLISHABLE_KEY') ? MMH_STRIPE_PUBLISHABLE_KEY : 'pk_test_51TXCbORqBKHBM4KgnogtbTwehTPQ83PZ8toHA1OkCJQ3hltGRtlDhEWPILIhGTbM1sJA8zxdfxhSj5kS7i8v6XRa00Qj2leOcw',
-            'functionsBaseUrl' => defined('MMH_SUPABASE_FUNCTIONS_BASE_URL') ? MMH_SUPABASE_FUNCTIONS_BASE_URL : 'https://boalhqbuwrcnkugmftfz.supabase.co/functions/v1',
+            'supabaseUrl' => mmh_events_checkout_get_supabase_url(),
+            'supabaseAnonKey' => mmh_events_checkout_get_supabase_anon_key(),
+            'stripePublishableKey' => mmh_events_checkout_get_stripe_publishable_key(),
+            'functionsBaseUrl' => mmh_events_checkout_get_supabase_functions_base_url(),
             'restBaseUrl' => defined('MMH_EVENTS_REST_BASE_URL') ? MMH_EVENTS_REST_BASE_URL : esc_url_raw(rest_url('mmh-events/v1')),
             'adminRestBaseUrl' => current_user_can('manage_options') ? esc_url_raw(rest_url('mmh-events/v1/admin')) : '',
             'wpRestNonce' => current_user_can('manage_options') ? wp_create_nonce('wp_rest') : '',
             'currency' => 'aud',
+            'configWarnings' => current_user_can('manage_options') ? mmh_events_checkout_get_runtime_config_warnings() : array(),
             'events' => $events,
         )
     );

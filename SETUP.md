@@ -36,6 +36,8 @@ Test-mode Supabase, Stripe, and Resend values have been captured locally. Secret
    - `supabase/migrations/006_external_guest_admin.sql`
    - `supabase/migrations/007_event_email_content.sql`
    - `supabase/migrations/008_scheduled_email_fields.sql`
+   - `supabase/migrations/009_email_schedule_fields.sql`
+   - `supabase/migrations/010_scheduled_email_cron.sql`
 3. Deploy these Edge Functions:
    - `event-status`
    - `create-payment-intent`
@@ -74,14 +76,19 @@ https://boalhqbuwrcnkugmftfz.supabase.co/functions/v1/webhook
 ## Resend Setup
 
 1. Create or open the Resend account.
-2. Verify the sender domain or sender email.
-3. Add these Supabase Edge Function secrets:
+2. Add `mmhartist.com` as a sending domain in Resend.
+3. Copy the DNS records Resend provides and send them to Miles using `MILES_DNS_INSTRUCTIONS.md`.
+4. Miles adds the records in HostGator/cPanel.
+5. Verify the sender domain in Resend.
+6. Add these Supabase Edge Function secrets:
 
 ```text
 RESEND_API_KEY
-RESEND_FROM=bookings@mmhartist.com
-RESEND_TO_MILES=miles@example.com
+RESEND_FROM=hello@mmhartist.com
+RESEND_TO_MILES=milesmarceloart@gmail.com
 ```
+
+These two email secrets have been set in Supabase for the test project.
 
 ## WordPress Setup
 
@@ -93,9 +100,12 @@ define('MMH_SUPABASE_ANON_KEY', 'your-supabase-anon-key');
 define('MMH_SUPABASE_SERVICE_ROLE_KEY', 'your-service-role-key');
 define('MMH_SUPABASE_FUNCTIONS_BASE_URL', 'https://your-project-ref.supabase.co/functions/v1');
 define('MMH_STRIPE_PUBLISHABLE_KEY', 'pk_test_or_live_replace_me');
+define('MMH_EVENTS_PRODUCTION_MODE', true);
 ```
 
 `MMH_SUPABASE_SERVICE_ROLE_KEY` must never be printed into the page or added to `.env.local`. The plugin only uses it server-side to sync event records into Supabase when Miles saves an event.
+
+`MMH_EVENTS_PRODUCTION_MODE` disables bundled fallback/demo events when no WordPress events exist. Leave it unset locally if you need demo data.
 
 1. Build the plugin:
 
@@ -312,11 +322,19 @@ The `resend-confirmation` function is admin-only and keeps JWT verification enab
 The `scheduled-emails` function is also protected. It sends:
 
 ```text
-Reminder email: the day before the event, based on Australia/Sydney date
-Review request email: the day after the event, based on Australia/Sydney date
+Reminder email: the day before the event
+Review request email: after the event
 ```
 
-It currently targets `paid` and `comped` bookings with an email address. External/admin-added guests are intentionally excluded until Miles confirms whether they should receive automatic emails.
+Confirmed target behavior from Miles:
+
+```text
+Reminder email: 10am the day before the event
+Review request email: same day at event end, usually 8:30pm
+Booking statuses: paid, comped, and external/admin-added guests
+```
+
+The deployed `scheduled-emails` function now uses the exact 10am/8:30pm timing and external guest targeting. A dry-run call after deployment returned zero due targets and no errors.
 
 For manual testing, call it with JSON like:
 
@@ -330,38 +348,36 @@ For manual testing, call it with JSON like:
 
 ## Scheduled Email Cron
 
-The `scheduled-emails` function is deployed, but production still needs a daily scheduler.
+The `scheduled-emails` function is deployed and the Supabase Cron job has been configured.
 
 Recommended schedule:
 
 ```text
-Daily at 22:00 UTC
-Sydney equivalent: 8:00am AEST or 9:00am AEDT
+Run every 15 minutes.
+The function checks Australia/Sydney local time and sends only due emails.
 ```
 
-This keeps the function's Australia/Sydney date calculation aligned with Miles' local morning.
+This avoids daylight-saving drift and lets reminder/review timing live in the function/event data instead of a brittle UTC cron.
 
-In Supabase Dashboard:
-
-```text
-Integrations → Cron → New cron job
-```
-
-Use:
+Current cron job:
 
 ```text
 Name: mmh-scheduled-emails
-Schedule: 0 22 * * *
+Schedule: */15 * * * *
 Method: POST
 URL: https://boalhqbuwrcnkugmftfz.supabase.co/functions/v1/scheduled-emails
-Headers:
-  Content-Type: application/json
-  Authorization: Bearer {SUPABASE_ANON_KEY}
 Body:
   {}
 ```
 
-Use the Supabase anon/publishable key for the bearer token. Do not use the service-role key in the cron job. The function only needs a valid JWT at the gateway; it reads its own server-side service-role secret from Edge Function secrets after the request is accepted.
+The cron job reads its project URL and anon key from Supabase Vault secrets named:
+
+```text
+mmh_project_url
+mmh_anon_key
+```
+
+Do not put the service-role key in the cron job. The function only needs a valid JWT at the gateway; it reads its own server-side service-role secret from Edge Function secrets after the request is accepted.
 
 ## Coupon Direction
 
@@ -392,10 +408,10 @@ Current recipient email:
 RESEND_TO_MILES=milesmarceloart@gmail.com
 ```
 
-For production sending, use a verified domain sender such as:
+For production sending, use the verified domain sender:
 
 ```text
-RESEND_FROM=bookings@mmhartist.com
+RESEND_FROM=hello@mmhartist.com
 ```
 
 and set Miles' Gmail as the reply-to/notification address.
